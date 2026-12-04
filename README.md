@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CIVO — Central Inteligente de Vendas e Operações
 
-## Getting Started
+Sistema próprio de vendas e operações para **pizzarias e lanchonetes**, com base de código única e implantação independente (single-tenant) por estabelecimento.
 
-First, run the development server:
+> **Estado atual:** Etapa 1 (Fundação Técnica). Os módulos operacionais serão implementados incrementalmente nas etapas seguintes após validação.
+
+## Stack adotada
+
+- **Frontend e API própria:** Next.js (App Router) + TypeScript + Tailwind CSS
+- **Banco de dados:** PostgreSQL (`pg`)
+- **Testes:** Vitest (unitários) e Playwright (E2E)
+- **Implantação:** Docker (`Dockerfile` + `docker-compose.yml`)
+
+## Execução local
+
+1. Copie o arquivo de exemplo de variáveis de ambiente:
+   ```bash
+   cp .env.example .env.local
+   ```
+2. Ajuste `CIVO_INSTALLATION_ID`, `CIVO_ESTABLISHMENT_NAME`, `CIVO_SEGMENT` (`pizzaria`, `lanchonete` ou `misto`) e `DATABASE_URL` (opcional na Etapa 1).
+3. Instale as dependências e inicie o servidor de desenvolvimento:
+   ```bash
+   npm install
+   npm run dev
+   ```
+4. Acesse [http://localhost:3000](http://localhost:3000).
+
+## Comandos úteis
+
+| Comando | Finalidade |
+| --- | --- |
+| `npm run dev` | Inicia o servidor de desenvolvimento |
+| `npm run build` | Gera o build de produção |
+| `npm run start` | Executa o build de produção |
+| `npm run lint` | Executa o ESLint |
+| `npm run typecheck` | Verifica tipos TypeScript (`tsc --noEmit`) |
+| `npm test` | Executa os testes unitários (Vitest) |
+| `npm run test:e2e` | Executa os testes E2E (Playwright) |
+
+## Execução com Docker
+
+Quando o Docker estiver instalado e em execução no ambiente:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker compose up --build -d
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Isso iniciará o PostgreSQL 16 (aplicando automaticamente `db/migrations/001_foundation.sql`) e a aplicação CIVO na porta `3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Documentação técnica
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Arquitetura do sistema](docs/ARQUITETURA.md)
+- [Padrão de identificação e futura sincronização](docs/SINCRONIZACAO.md)

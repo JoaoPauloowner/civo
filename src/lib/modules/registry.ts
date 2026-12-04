@@ -1,0 +1,140 @@
+export type ModuleStatus = "planned" | "foundation_ready";
+
+export interface SystemModule {
+  number: number;
+  slug: string;
+  title: string;
+  summary: string;
+  plannedStage: string;
+  status: ModuleStatus;
+  scopeItems: string[];
+}
+
+export const SYSTEM_MODULES: SystemModule[] = [
+  {
+    number: 1,
+    slug: "estabelecimento",
+    title: "Gestão do estabelecimento",
+    summary: "Horários, usuários, permissões, endereço, taxas e configurações.",
+    plannedStage: "Etapa 2",
+    status: "planned",
+    scopeItems: [
+      "Cadastro e autenticação de usuários da equipe",
+      "Permissões por função (atendimento, cozinha, gerência)",
+      "Configuração de horários, taxas de entrega e dados da loja",
+    ],
+  },
+  {
+    number: 2,
+    slug: "cardapio",
+    title: "Cardápio inteligente",
+    summary:
+      "Produtos, categorias, tamanhos, adicionais, combos, sabores e disponibilidade.",
+    plannedStage: "Etapa 3",
+    status: "planned",
+    scopeItems: [
+      "Regras de pizzaria (tamanhos, sabores, meio a meio, bordas)",
+      "Regras de lanchonete (montagem, remoções, adicionais)",
+      "Combos, bebidas e controle de disponibilidade",
+    ],
+  },
+  {
+    number: 3,
+    slug: "loja",
+    title: "Loja digital própria",
+    summary: "Link de pedidos, carrinho, retirada, entrega, endereço e pagamento.",
+    plannedStage: "Etapa 4",
+    status: "planned",
+    scopeItems: [
+      "Cardápio público responsivo por instalação",
+      "Carrinho de compras e montagem de itens",
+      "Fluxo de retirada no balcão ou entrega",
+    ],
+  },
+  {
+    number: 4,
+    slug: "atendimento-ia",
+    title: "Atendimento com IA",
+    summary:
+      "Atendimento, sugestões, montagem de pedidos, dúvidas e transferência para humano.",
+    plannedStage: "Etapa 7",
+    status: "planned",
+    scopeItems: [
+      "Motor de pedidos independente do canal",
+      "Simulador interno de conversas para validação",
+      "Adaptador oficial WhatsApp Business Platform",
+    ],
+  },
+  {
+    number: 5,
+    slug: "pedidos",
+    title: "Central de pedidos",
+    summary:
+      "Pedidos de todos os canais, histórico, pagamentos, status e acompanhamento.",
+    plannedStage: "Etapa 5",
+    status: "planned",
+    scopeItems: [
+      "Recebimento unificado (loja, balcão, manual, WhatsApp)",
+      "Controle de status e histórico por pedido",
+      "Identificadores únicos preparados para sincronização",
+    ],
+  },
+  {
+    number: 6,
+    slug: "cozinha",
+    title: "Painel de cozinha",
+    summary: "Fila, prioridades, estações, preparação e conclusão.",
+    plannedStage: "Etapa 5",
+    status: "planned",
+    scopeItems: [
+      "Visualização de fila para forno e chapa",
+      "Atualização de preparo e conclusão",
+      "Operação otimizada para tablet e monitor",
+    ],
+  },
+  {
+    number: 7,
+    slug: "capacidade",
+    title: "Inteligência operacional",
+    summary:
+      "Capacidade, tempo de preparo, gargalos e controle de pedidos em horário de pico.",
+    plannedStage: "Etapa 6",
+    status: "planned",
+    scopeItems: [
+      "Previsão dinâmica de tempo de preparo",
+      "Alertas de gargalo em horários de pico",
+      "Controle de capacidade de produção",
+    ],
+  },
+  {
+    number: 8,
+    slug: "entregas-relatorios",
+    title: "Entregas e relatórios",
+    summary: "Entregadores, despacho, vendas, produtos populares e indicadores.",
+    plannedStage: "Etapa 8",
+    status: "planned",
+    scopeItems: [
+      "Despacho e acompanhamento de entregadores",
+      "Indicadores de vendas e produtos mais pedidos",
+      "Métricas operacionais do estabelecimento",
+    ],
+  },
+  {
+    number: 9,
+    slug: "contingencia",
+    title: "Contingência e sincronização",
+    summary:
+      "Operação local, fila de eventos, recuperação e sincronização com a nuvem.",
+    plannedStage: "Etapa 9 (estrutura iniciada na Etapa 1)",
+    status: "foundation_ready",
+    scopeItems: [
+      "Padrão de UUIDv4 + idempotência já definido na Etapa 1",
+      "Esquema de outbox de eventos preparado no PostgreSQL",
+      "Sincronização ativa e testes offline previstos para a Etapa 9",
+    ],
+  },
+];
+
+export function getModuleBySlug(slug: string): SystemModule | undefined {
+  return SYSTEM_MODULES.find((mod) => mod.slug === slug);
+}
