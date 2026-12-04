@@ -137,9 +137,11 @@ export default async function HomePage() {
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                        mod.status === "foundation_ready"
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : "bg-slate-100 text-slate-600"
+                        mod.status === "implemented"
+                          ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                          : mod.status === "foundation_ready"
+                            ? "bg-sky-50 text-sky-700 border border-sky-200"
+                            : "bg-slate-100 text-slate-600"
                       }`}
                     >
                       {mod.plannedStage}

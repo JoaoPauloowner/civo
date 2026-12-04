@@ -10,13 +10,14 @@ describe("banco de dados e migrações (PGlite em memória)", () => {
 
     try {
       const firstRun = await runMigrations(db);
-      expect(firstRun.applied).toEqual(["001_foundation.sql"]);
+      expect(firstRun.applied).toContain("001_foundation.sql");
+      expect(firstRun.applied).toContain("002_establishment_profile.sql");
       expect(firstRun.skipped).toEqual([]);
 
       // Segunda execução não deve reaplicar migração já registrada
       const secondRun = await runMigrations(db);
       expect(secondRun.applied).toEqual([]);
-      expect(secondRun.skipped).toEqual(["001_foundation.sql"]);
+      expect(secondRun.skipped).toEqual(firstRun.applied);
 
       // Seed de instalação e consulta real
       await seedInstallation(db);

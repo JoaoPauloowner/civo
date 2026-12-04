@@ -1,4 +1,4 @@
-export type ModuleStatus = "planned" | "foundation_ready";
+export type ModuleStatus = "planned" | "foundation_ready" | "implemented";
 
 export interface SystemModule {
   number: number;
@@ -16,12 +16,12 @@ export const SYSTEM_MODULES: SystemModule[] = [
     slug: "estabelecimento",
     title: "Gestão do estabelecimento",
     summary: "Horários, usuários, permissões, endereço, taxas e configurações.",
-    plannedStage: "Etapa 2",
-    status: "planned",
+    plannedStage: "Etapa 2.1 (Ativo)",
+    status: "implemented",
     scopeItems: [
-      "Cadastro e autenticação de usuários da equipe",
-      "Permissões por função (atendimento, cozinha, gerência)",
-      "Configuração de horários, taxas de entrega e dados da loja",
+      "Cadastro completo do estabelecimento (Etapa 2.1 — Ativo)",
+      "Cadastro e autenticação de usuários da equipe (Etapa 2.2)",
+      "Permissões por função (Etapa 2.2)",
     ],
   },
   {

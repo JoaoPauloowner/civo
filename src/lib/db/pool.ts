@@ -1,7 +1,9 @@
 import { createDatabaseClient, type DatabaseClient } from "./client";
 
-let cachedClient: DatabaseClient | null = null;
-let cachedUrl: string | null = null;
+const globalForDb = globalThis as unknown as {
+  __civoDbClient?: DatabaseClient;
+  __civoDbUrl?: string;
+};
 
 export interface DatabaseHealth {
   configured: boolean;
@@ -17,12 +19,15 @@ export function getDatabaseClient(): DatabaseClient | null {
     return null;
   }
 
-  if (!cachedClient || cachedUrl !== connectionString) {
-    cachedClient = createDatabaseClient(connectionString);
-    cachedUrl = connectionString;
+  if (
+    !globalForDb.__civoDbClient ||
+    globalForDb.__civoDbUrl !== connectionString
+  ) {
+    globalForDb.__civoDbClient = createDatabaseClient(connectionString);
+    globalForDb.__civoDbUrl = connectionString;
   }
 
-  return cachedClient;
+  return globalForDb.__civoDbClient;
 }
 
 /**
