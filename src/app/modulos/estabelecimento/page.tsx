@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { EstablishmentForm } from "@/components/EstablishmentForm";
+import { hasPermission } from "@/lib/auth/rbac";
+import { getCurrentSessionFromCookies } from "@/lib/auth/session";
 import {
   formatNodeRoleLabel,
   formatSegmentLabel,
@@ -10,29 +13,27 @@ import {
 import { runMigrations } from "@/lib/db/migrate";
 import { getDatabaseClient } from "@/lib/db/pool";
 import { getEstablishmentProfile } from "@/lib/establishment/repository";
-import {
-  createDefaultEstablishmentInput,
-  type EstablishmentProfile,
-} from "@/lib/establishment/schema";
 import { SYSTEM_MODULES } from "@/lib/modules/registry";
 
 export const dynamic = "force-dynamic";
 
 export default async function EstablishmentModulePage() {
-  const config = getInstallationConfig();
   const client = getDatabaseClient();
-
-  let initialProfile: EstablishmentProfile = {
-    installationId: config.installationId,
-    persisted: false,
-    updatedAt: null,
-    ...createDefaultEstablishmentInput(config.establishmentName),
-  };
-
-  if (client) {
-    await runMigrations(client);
-    initialProfile = await getEstablishmentProfile(client, config);
+  if (!client) {
+    redirect("/login");
   }
+
+  await runMigrations(client);
+  const session = await getCurrentSessionFromCookies(client);
+  if (!session) {
+    redirect("/login");
+  }
+
+  const config = getInstallationConfig();
+  const canRead = hasPermission(session.user.role, "establishment.read");
+  const initialProfile = canRead
+    ? await getEstablishmentProfile(client, config)
+    : null;
 
   return (
     <AppShell
@@ -40,6 +41,7 @@ export default async function EstablishmentModulePage() {
       segmentLabel={formatSegmentLabel(config.segment)}
       nodeRoleLabel={formatNodeRoleLabel(config.nodeRole)}
       modules={SYSTEM_MODULES}
+      currentUser={session.user}
     >
       <div className="space-y-6">
         <Link
@@ -50,10 +52,10 @@ export default async function EstablishmentModulePage() {
           <span>Voltar para Visão Geral</span>
         </Link>
 
-        {!client ? (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
-            Configure <code className="font-mono">DATABASE_URL</code> para
-            habilitar a persistência do cadastro do estabelecimento.
+        {!initialProfile ? (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">
+            Você não possui permissão para acessar as configurações do
+            estabelecimento.
           </div>
         ) : (
           <EstablishmentForm initialProfile={initialProfile} />

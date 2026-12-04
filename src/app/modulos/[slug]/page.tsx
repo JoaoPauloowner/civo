@@ -1,12 +1,15 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Info } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { getCurrentSessionFromCookies } from "@/lib/auth/session";
 import {
   formatNodeRoleLabel,
   formatSegmentLabel,
   getInstallationConfig,
 } from "@/lib/config/installation";
+import { runMigrations } from "@/lib/db/migrate";
+import { getDatabaseClient } from "@/lib/db/pool";
 import { getModuleBySlug, SYSTEM_MODULES } from "@/lib/modules/registry";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +26,17 @@ export default async function ModulePage({
     notFound();
   }
 
+  const client = getDatabaseClient();
+  if (!client) {
+    redirect("/login");
+  }
+
+  await runMigrations(client);
+  const session = await getCurrentSessionFromCookies(client);
+  if (!session) {
+    redirect("/login");
+  }
+
   const config = getInstallationConfig();
 
   return (
@@ -31,6 +45,7 @@ export default async function ModulePage({
       segmentLabel={formatSegmentLabel(config.segment)}
       nodeRoleLabel={formatNodeRoleLabel(config.nodeRole)}
       modules={SYSTEM_MODULES}
+      currentUser={session.user}
     >
       <div className="space-y-6">
         <Link

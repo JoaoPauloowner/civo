@@ -1,29 +1,41 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowRight, CheckCircle2, Clock, Database, Server } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { getCurrentSessionFromCookies } from "@/lib/auth/session";
 import {
   formatNodeRoleLabel,
   formatSegmentLabel,
   getInstallationConfig,
 } from "@/lib/config/installation";
-import { checkDatabaseHealth } from "@/lib/db/pool";
+import { runMigrations } from "@/lib/db/migrate";
+import { checkDatabaseHealth, getDatabaseClient } from "@/lib/db/pool";
 import { SYSTEM_MODULES } from "@/lib/modules/registry";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const config = getInstallationConfig();
-  const dbHealth = await checkDatabaseHealth();
-  const segmentLabel = formatSegmentLabel(config.segment);
-  const nodeRoleLabel = formatNodeRoleLabel(config.nodeRole);
+  const client = getDatabaseClient();
+  if (client) {
+    await runMigrations(client);
+    const session = await getCurrentSessionFromCookies(client);
+    if (!session) {
+      redirect("/login");
+    }
 
-  return (
-    <AppShell
-      config={config}
-      segmentLabel={segmentLabel}
-      nodeRoleLabel={nodeRoleLabel}
-      modules={SYSTEM_MODULES}
-    >
+    const config = getInstallationConfig();
+    const dbHealth = await checkDatabaseHealth();
+    const segmentLabel = formatSegmentLabel(config.segment);
+    const nodeRoleLabel = formatNodeRoleLabel(config.nodeRole);
+
+    return (
+      <AppShell
+        config={config}
+        segmentLabel={segmentLabel}
+        nodeRoleLabel={nodeRoleLabel}
+        modules={SYSTEM_MODULES}
+        currentUser={session.user}
+      >
       <div className="space-y-8">
         {/* Cabeçalho do painel */}
         <section className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
@@ -163,5 +175,8 @@ export default async function HomePage() {
         </section>
       </div>
     </AppShell>
-  );
+    );
+  }
+
+  redirect("/login");
 }

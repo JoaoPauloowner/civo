@@ -1,12 +1,35 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
+async function loginAsAdmin(page: Page) {
+  const setupRes = await page.request.post("/api/auth/setup", {
+    data: {
+      name: "Admin Teste",
+      email: "admin@civo.local",
+      password: "Admin123456",
+    },
+  });
+
+  if (setupRes.status() === 409) {
+    const loginRes = await page.request.post("/api/auth/login", {
+      data: {
+        email: "admin@civo.local",
+        password: "Admin123456",
+      },
+    });
+    expect(loginRes.status()).toBe(200);
+  } else {
+    expect(setupRes.status()).toBe(201);
+  }
+}
 
 test.describe("CIVO Etapa 2.1 — Cadastro do estabelecimento", () => {
   test("cadastra, salva e mantém dados após recarregar a página", async ({
     page,
-    request,
   }) => {
-    // Valida rejeição no servidor para payload inválido
-    const invalidRes = await request.put("/api/establishment", {
+    await loginAsAdmin(page);
+
+    // Valida rejeição no servidor para payload inválido mesmo autenticado
+    const invalidRes = await page.request.put("/api/establishment", {
       data: { tradeName: "X" },
     });
     expect(invalidRes.status()).toBe(400);

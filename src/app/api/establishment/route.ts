@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
+import { requireApiPermission } from "@/lib/auth/session";
 import { getInstallationConfig } from "@/lib/config/installation";
-import { runMigrations } from "@/lib/db/migrate";
-import { getDatabaseClient } from "@/lib/db/pool";
 import {
   getEstablishmentProfile,
   upsertEstablishmentProfile,
@@ -11,18 +10,14 @@ import { validateEstablishmentInput } from "@/lib/establishment/schema";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const client = getDatabaseClient();
-  if (!client) {
-    return NextResponse.json(
-      { error: "Banco de dados não configurado nesta instalação." },
-      { status: 503 },
-    );
+  const auth = await requireApiPermission("establishment.read");
+  if (!auth.ok) {
+    return auth.response;
   }
 
   try {
-    await runMigrations(client);
     const config = getInstallationConfig();
-    const profile = await getEstablishmentProfile(client, config);
+    const profile = await getEstablishmentProfile(auth.client, config);
     return NextResponse.json({ profile }, { status: 200 });
   } catch (err) {
     return NextResponse.json(
@@ -38,12 +33,9 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  const client = getDatabaseClient();
-  if (!client) {
-    return NextResponse.json(
-      { error: "Banco de dados não configurado nesta instalação." },
-      { status: 503 },
-    );
+  const auth = await requireApiPermission("establishment.write");
+  if (!auth.ok) {
+    return auth.response;
   }
 
   let body: unknown;
@@ -68,10 +60,9 @@ export async function PUT(request: Request) {
   }
 
   try {
-    await runMigrations(client);
     const config = getInstallationConfig();
     const profile = await upsertEstablishmentProfile(
-      client,
+      auth.client,
       config,
       validation.data,
     );

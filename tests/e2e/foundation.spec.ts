@@ -1,7 +1,30 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
+async function loginAsAdmin(page: Page) {
+  const setupRes = await page.request.post("/api/auth/setup", {
+    data: {
+      name: "Admin Teste",
+      email: "admin@civo.local",
+      password: "Admin123456",
+    },
+  });
+
+  if (setupRes.status() === 409) {
+    const loginRes = await page.request.post("/api/auth/login", {
+      data: {
+        email: "admin@civo.local",
+        password: "Admin123456",
+      },
+    });
+    expect(loginRes.status()).toBe(200);
+  } else {
+    expect(setupRes.status()).toBe(201);
+  }
+}
 
 test.describe("CIVO Fundação (Etapa 1)", () => {
   test("painel inicial carrega e navega entre módulos", async ({ page }) => {
+    await loginAsAdmin(page);
     await page.goto("/");
 
     await expect(
@@ -25,6 +48,7 @@ test.describe("CIVO Fundação (Etapa 1)", () => {
   test("navegação responsiva funciona em viewport de celular", async ({
     page,
   }) => {
+    await loginAsAdmin(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
 
