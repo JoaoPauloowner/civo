@@ -10,9 +10,13 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:migrate": "tsx src/lib/db/cli.ts migrate",
+    "db:seed": "tsx src/lib/db/cli.ts seed",
+    "db:reset": "tsx src/lib/db/cli.ts reset"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "lucide-react": "^1.87.0",
     "next": "16.5.0",
     "pg": "^8.23.1",
@@ -33,6 +37,7 @@
     "eslint-config-next": "16.5.0",
     "jsdom": "^29.1.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   }

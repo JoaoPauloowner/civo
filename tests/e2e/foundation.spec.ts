@@ -47,7 +47,9 @@ test.describe("CIVO Fundação (Etapa 1)", () => {
     const healthJson = await healthRes.json();
     expect(healthJson.status).toBe("ok");
     expect(healthJson.service).toBe("civo");
-    expect(healthJson.database.status).toBe("not_configured");
+    expect(["connected", "not_configured"]).toContain(
+      healthJson.database.status,
+    );
 
     const instRes = await request.get("/api/installation");
     expect(instRes.status()).toBe(200);

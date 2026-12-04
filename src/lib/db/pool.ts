@@ -1,38 +1,37 @@
-import { Pool } from "pg";
+import { createDatabaseClient, type DatabaseClient } from "./client";
 
-let pool: Pool | null = null;
+let cachedClient: DatabaseClient | null = null;
+let cachedUrl: string | null = null;
 
 export interface DatabaseHealth {
   configured: boolean;
+  driver?: "pg" | "pglite";
   status: "connected" | "unavailable" | "not_configured";
   latencyMs?: number;
   error?: string;
 }
 
-export function getDatabasePool(): Pool | null {
+export function getDatabaseClient(): DatabaseClient | null {
   const connectionString = process.env.DATABASE_URL?.trim();
   if (!connectionString) {
     return null;
   }
 
-  if (!pool) {
-    pool = new Pool({
-      connectionString,
-      max: 5,
-      connectionTimeoutMillis: 3000,
-    });
+  if (!cachedClient || cachedUrl !== connectionString) {
+    cachedClient = createDatabaseClient(connectionString);
+    cachedUrl = connectionString;
   }
 
-  return pool;
+  return cachedClient;
 }
 
 /**
- * Verifica a conectividade real com o PostgreSQL quando DATABASE_URL está configurada.
- * Não simula conexão quando não há banco configurado.
+ * Verifica a conectividade real com o banco (PostgreSQL ou PGlite local)
+ * quando DATABASE_URL está configurada.
  */
 export async function checkDatabaseHealth(): Promise<DatabaseHealth> {
-  const activePool = getDatabasePool();
-  if (!activePool) {
+  const client = getDatabaseClient();
+  if (!client) {
     return {
       configured: false,
       status: "not_configured",
@@ -41,15 +40,17 @@ export async function checkDatabaseHealth(): Promise<DatabaseHealth> {
 
   const start = Date.now();
   try {
-    await activePool.query("SELECT 1");
+    await client.query("SELECT 1");
     return {
       configured: true,
+      driver: client.driver,
       status: "connected",
       latencyMs: Date.now() - start,
     };
   } catch (err) {
     return {
       configured: true,
+      driver: client.driver,
       status: "unavailable",
       latencyMs: Date.now() - start,
       error: err instanceof Error ? err.message : "Erro desconhecido no banco",
