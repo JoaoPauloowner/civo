@@ -39,8 +39,9 @@ test.describe("CIVO Etapa 2.2 — Usuários, login e permissões", () => {
     await page.getByRole("link", { name: "Usuários e permissões" }).click();
     await expect(page).toHaveURL(/\/modulos\/usuarios/);
 
+    const kitchenEmail = `cozinha-${Date.now()}@civo.local`;
     await page.getByLabel("Nome *").fill("Operador Cozinha");
-    await page.getByLabel("E-mail *").fill("cozinha@civo.local");
+    await page.getByLabel("E-mail *").fill(kitchenEmail);
     await page.getByLabel("Senha (mín. 8) *").fill("Cozinha12345");
     await page.getByLabel("Perfil *").selectOption("kitchen");
     await page.getByRole("button", { name: "Cadastrar usuário" }).click();
@@ -53,7 +54,7 @@ test.describe("CIVO Etapa 2.2 — Usuários, login e permissões", () => {
     await page.getByRole("button", { name: "Sair" }).first().click();
     await expect(page).toHaveURL(/\/login/);
 
-    await page.getByLabel("E-mail").fill("cozinha@civo.local");
+    await page.getByLabel("E-mail").fill(kitchenEmail);
     await page.getByLabel(/Senha/).fill("Cozinha12345");
     await page.getByRole("button", { name: "Entrar" }).click();
     await expect(page).toHaveURL("/");

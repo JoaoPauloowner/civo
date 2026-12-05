@@ -30,12 +30,12 @@ export const SYSTEM_MODULES: SystemModule[] = [
     title: "Cardápio inteligente",
     summary:
       "Produtos, categorias, tamanhos, adicionais, combos, sabores e disponibilidade.",
-    plannedStage: "Etapa 3",
-    status: "planned",
+    plannedStage: "Etapa 2.3 (Ativo)",
+    status: "implemented",
     scopeItems: [
-      "Regras de pizzaria (tamanhos, sabores, meio a meio, bordas)",
-      "Regras de lanchonete (montagem, remoções, adicionais)",
-      "Combos, bebidas e controle de disponibilidade",
+      "Regras de pizzaria (tamanhos, sabores, meio a meio, bordas) — Ativo",
+      "Regras de lanchonete (montagem, remoções, adicionais) — Ativo",
+      "Combos, bebidas e controle de disponibilidade — Ativo",
     ],
   },
   {
