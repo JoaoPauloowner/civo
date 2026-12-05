@@ -32,10 +32,12 @@ test.describe("CIVO Fundação (Etapa 1)", () => {
     ).toBeVisible();
     await expect(page.getByText("Etapa 1 · Fundação Técnica")).toBeVisible();
 
-    await page.getByRole("link", { name: /4\. Atendimento com IA/i }).click();
-    await expect(page).toHaveURL(/\/modulos\/atendimento-ia/);
+    await page
+      .getByRole("link", { name: /9\. Contingência e sincronização/i })
+      .click();
+    await expect(page).toHaveURL(/\/modulos\/contingencia/);
     await expect(
-      page.getByRole("heading", { name: "Atendimento com IA" }),
+      page.getByRole("heading", { name: "Contingência e sincronização" }),
     ).toBeVisible();
     await expect(
       page.getByText(/Estrutura reservada na Etapa 1/i),

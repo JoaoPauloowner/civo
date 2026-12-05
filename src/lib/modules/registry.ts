@@ -57,12 +57,12 @@ export const SYSTEM_MODULES: SystemModule[] = [
     title: "Atendimento com IA",
     summary:
       "Atendimento, sugestões, montagem de pedidos, dúvidas e transferência para humano.",
-    plannedStage: "Etapa 7",
-    status: "planned",
+    plannedStage: "Etapa 4.1 (Ativo)",
+    status: "implemented",
     scopeItems: [
-      "Motor de pedidos independente do canal",
-      "Simulador interno de conversas para validação",
-      "Adaptador oficial WhatsApp Business Platform",
+      "Simulador interno de conversas para validação — Ativo",
+      "Montagem de pedidos integrada ao motor central — Ativo",
+      "Importação de cardápio por foto com staging — Ativo",
     ],
   },
   {
