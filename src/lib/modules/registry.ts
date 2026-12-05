@@ -98,12 +98,12 @@ export const SYSTEM_MODULES: SystemModule[] = [
     title: "Inteligência operacional",
     summary:
       "Capacidade, tempo de preparo, gargalos e controle de pedidos em horário de pico.",
-    plannedStage: "Etapa 6",
-    status: "planned",
+    plannedStage: "Etapa 3.2 (Ativo)",
+    status: "implemented",
     scopeItems: [
-      "Previsão dinâmica de tempo de preparo",
-      "Alertas de gargalo em horários de pico",
-      "Controle de capacidade de produção",
+      "Previsão dinâmica de tempo de preparo — Ativo",
+      "Alertas de gargalo em horários de pico — Ativo",
+      "Controle de capacidade de produção — Ativo",
     ],
   },
   {
@@ -111,12 +111,12 @@ export const SYSTEM_MODULES: SystemModule[] = [
     slug: "entregas-relatorios",
     title: "Entregas e relatórios",
     summary: "Entregadores, despacho, vendas, produtos populares e indicadores.",
-    plannedStage: "Etapa 8",
-    status: "planned",
+    plannedStage: "Etapa 3.2 (Ativo)",
+    status: "implemented",
     scopeItems: [
-      "Despacho e acompanhamento de entregadores",
-      "Indicadores de vendas e produtos mais pedidos",
-      "Métricas operacionais do estabelecimento",
+      "Despacho e acompanhamento de entregadores — Ativo",
+      "Indicadores de vendas e produtos mais pedidos — Ativo",
+      "Métricas operacionais do estabelecimento — Ativo",
     ],
   },
   {
