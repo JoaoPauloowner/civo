@@ -132,13 +132,13 @@ test.describe("Loja digital pública (Etapa 2.5)", () => {
         publicPage.getByText(inactiveName),
       ).toHaveCount(0);
 
-      // Abre customização do produto e confirma cálculo com variação
+      // Abre customização do produto, adiciona à sacola e conclui pedido
       const productCard = publicPage
         .locator("article")
         .filter({ hasText: activeName })
         .first();
       await productCard
-        .getByRole("button", { name: /Personalizar e calcular/i })
+        .getByRole("button", { name: /Adicionar ao pedido/i })
         .click();
 
       await expect(
@@ -146,9 +146,31 @@ test.describe("Loja digital pública (Etapa 2.5)", () => {
       ).toContainText("34,00");
 
       await publicPage
-        .getByRole("button", { name: /Confirmar simulação/i })
+        .getByRole("button", { name: /Adicionar à sacola/i })
         .click();
-      await expect(publicPage.getByText(/Simulação de item:/i)).toBeVisible();
+
+      await expect(
+        publicPage.getByTestId("cart-estimated-total"),
+      ).toContainText("40,00");
+
+      await publicPage.getByPlaceholder("Ex: Maria Silva").fill("Maria E2E");
+      await publicPage
+        .getByPlaceholder("(11) 99999-9999")
+        .fill("(11) 97777-6666");
+      await publicPage.getByPlaceholder("Rua / Avenida").fill("Av. Paulista");
+      await publicPage.getByPlaceholder("Número").fill("1000");
+      await publicPage.getByPlaceholder("Bairro").fill("Centro");
+
+      await publicPage
+        .getByRole("button", { name: /Enviar Pedido/i })
+        .click();
+
+      await expect(
+        publicPage.getByTestId("order-confirmation-card"),
+      ).toBeVisible();
+      await expect(
+        publicPage.getByTestId("confirmed-order-code"),
+      ).toContainText(/^PED-/);
 
       // Slug inexistente retorna 404
       const missingRes = await publicPage.request.get(

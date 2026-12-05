@@ -75,11 +75,11 @@ export default async function ModulePage({
             <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="font-semibold">
-                  Loja Digital Pública ativa (Etapa 2.5)
+                  Loja Digital Pública ativa (Etapa 2.6)
                 </p>
                 <p className="mt-1 text-emerald-800">
-                  O cardápio público já está disponível sem necessidade de login.
-                  O carrinho e checkout serão ativados na Etapa 2.6.
+                  O cardápio público, a sacola e o envio persistido de pedidos já
+                  estão ativos sem necessidade de login.
                 </p>
               </div>
               <Link
