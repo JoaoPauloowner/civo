@@ -592,3 +592,112 @@ export async function createPizzaSize(
     active: row.active,
   };
 }
+
+export interface BatchInsertMenuInput {
+  categories: {
+    key: string;
+    name: string;
+    description?: string;
+    categoryType: string;
+    sortOrder?: number;
+  }[];
+  products: {
+    categoryKey: string;
+    name: string;
+    description?: string;
+    productType: string;
+    basePriceCents: number;
+  }[];
+  addons: {
+    name: string;
+    addonType: string;
+    priceCents: number;
+  }[];
+  pizzaSizes: {
+    name: string;
+    maxFlavors: number;
+    basePriceCents: number;
+    sortOrder?: number;
+  }[];
+}
+
+export async function batchInsertMenu(
+  client: DatabaseClient,
+  config: InstallationConfig,
+  input: BatchInsertMenuInput,
+): Promise<{
+  categoriesCount: number;
+  productsCount: number;
+  addonsCount: number;
+  pizzaSizesCount: number;
+}> {
+  if (!Array.isArray(input.products) || input.products.length === 0) {
+    throw new Error("Selecione ao menos 1 produto para importar.");
+  }
+
+  await client.exec("BEGIN");
+  try {
+    const categoryMap = new Map<string, string>();
+    for (const cat of input.categories) {
+      const created = await createCategory(client, config, {
+        name: cat.name,
+        description: cat.description,
+        categoryType: cat.categoryType,
+        sortOrder: cat.sortOrder,
+      });
+      categoryMap.set(cat.key, created.id);
+    }
+
+    let productsCount = 0;
+    for (const prod of input.products) {
+      const categoryId = categoryMap.get(prod.categoryKey);
+      if (!categoryId) {
+        continue;
+      }
+      await createProduct(client, config, {
+        categoryId,
+        name: prod.name,
+        description: prod.description,
+        productType: prod.productType,
+        basePriceCents: prod.basePriceCents,
+      });
+      productsCount += 1;
+    }
+
+    for (const addon of input.addons) {
+      await createAddon(client, config, {
+        name: addon.name,
+        addonType: addon.addonType,
+        priceCents: addon.priceCents,
+      });
+    }
+
+    for (const size of input.pizzaSizes) {
+      await createPizzaSize(client, config, {
+        name: size.name,
+        maxFlavors: size.maxFlavors,
+        basePriceCents: size.basePriceCents,
+        sortOrder: size.sortOrder,
+      });
+    }
+
+    await recordMenuEvent(client, config, generateGlobalId(), "menu.template_imported", {
+      categoriesCount: categoryMap.size,
+      productsCount,
+      addonsCount: input.addons.length,
+      pizzaSizesCount: input.pizzaSizes.length,
+    });
+
+    await client.exec("COMMIT");
+
+    return {
+      categoriesCount: categoryMap.size,
+      productsCount,
+      addonsCount: input.addons.length,
+      pizzaSizesCount: input.pizzaSizes.length,
+    };
+  } catch (err) {
+    await client.exec("ROLLBACK");
+    throw err;
+  }
+}

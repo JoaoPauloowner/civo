@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Pizza, Plus, UtensilsCrossed } from "lucide-react";
+import { Pizza, Plus, Sparkles, UtensilsCrossed } from "lucide-react";
+import { MenuTemplateModal } from "./MenuTemplateModal";
 import {
   ADDON_TYPE_LABELS,
   type AddonType,
@@ -37,6 +38,7 @@ function parseReaisToCents(raw: string): number {
 
 export function MenuManager({ initialCatalog, canWrite }: MenuManagerProps) {
   const [catalog, setCatalog] = useState<MenuCatalog>(initialCatalog);
+  const [templateModalOpen, setTemplateModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -270,7 +272,25 @@ export function MenuManager({ initialCatalog, canWrite }: MenuManagerProps) {
           Gerencie categorias, sabores de pizza, tamanhos, política de meio a
           meio, hambúrgueres com ingredientes removíveis, bordas e adicionais.
         </p>
+        {canWrite && (
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={() => setTemplateModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-amber-700"
+            >
+              <Sparkles className="h-4 w-4" />
+              Importar Modelo Pronto
+            </button>
+          </div>
+        )}
       </div>
+
+      <MenuTemplateModal
+        open={templateModalOpen}
+        onClose={() => setTemplateModalOpen(false)}
+        onImported={() => window.location.reload()}
+      />
 
       {error && (
         <div
