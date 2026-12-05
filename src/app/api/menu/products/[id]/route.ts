@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiPermission } from "@/lib/auth/session";
-import { getInstallationConfig } from "@/lib/config/installation";
+import { getTenantConfig } from "@/lib/config/installation";
 import { toggleProductActive } from "@/lib/menu/repository";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export async function PATCH(
   }
 
   try {
-    const config = getInstallationConfig();
+    const config = getTenantConfig(auth.session.user.establishmentId);
     const product = await toggleProductActive(
       auth.client,
       config,

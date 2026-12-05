@@ -83,7 +83,8 @@ export async function getFullMenuCatalog(
     sort_order: number;
     active: boolean;
   }>(
-    "SELECT id, name, description, category_type, sort_order, active FROM menu_categories ORDER BY sort_order ASC, created_at ASC",
+    "SELECT id, name, description, category_type, sort_order, active FROM menu_categories WHERE establishment_id = $1 ORDER BY sort_order ASC, created_at ASC",
+    [config.installationId],
   );
 
   const productsRes = await client.query<{
@@ -100,7 +101,8 @@ export async function getFullMenuCatalog(
     available_until: string;
     active: boolean;
   }>(
-    "SELECT id, category_id, name, description, product_type, base_price_cents, image_url, ingredients, variations, available_from, available_until, active FROM menu_products ORDER BY created_at ASC",
+    "SELECT id, category_id, name, description, product_type, base_price_cents, image_url, ingredients, variations, available_from, available_until, active FROM menu_products WHERE establishment_id = $1 ORDER BY created_at ASC",
+    [config.installationId],
   );
 
   const addonsRes = await client.query<{
@@ -110,7 +112,8 @@ export async function getFullMenuCatalog(
     price_cents: number;
     active: boolean;
   }>(
-    "SELECT id, name, addon_type, price_cents, active FROM menu_addons ORDER BY created_at ASC",
+    "SELECT id, name, addon_type, price_cents, active FROM menu_addons WHERE establishment_id = $1 ORDER BY created_at ASC",
+    [config.installationId],
   );
 
   const sizesRes = await client.query<{
@@ -121,7 +124,8 @@ export async function getFullMenuCatalog(
     sort_order: number;
     active: boolean;
   }>(
-    "SELECT id, name, max_flavors, base_price_cents, sort_order, active FROM pizza_sizes ORDER BY sort_order ASC, created_at ASC",
+    "SELECT id, name, max_flavors, base_price_cents, sort_order, active FROM pizza_sizes WHERE establishment_id = $1 ORDER BY sort_order ASC, created_at ASC",
+    [config.installationId],
   );
 
   return {
@@ -223,11 +227,18 @@ export async function createCategory(
     active: boolean;
   }>(
     `
-    INSERT INTO menu_categories (id, name, description, category_type, sort_order, active)
-    VALUES ($1, $2, $3, $4, $5, TRUE)
+    INSERT INTO menu_categories (id, establishment_id, name, description, category_type, sort_order, active)
+    VALUES ($1, $2, $3, $4, $5, $6, TRUE)
     RETURNING id, name, description, category_type, sort_order, active
     `,
-    [id, name, (input.description ?? "").trim(), input.categoryType, sortOrder],
+    [
+      id,
+      config.installationId,
+      name,
+      (input.description ?? "").trim(),
+      input.categoryType,
+      sortOrder,
+    ],
   );
 
   const row = res.rows[0];
@@ -262,10 +273,10 @@ export async function toggleCategoryActive(
     `
     UPDATE menu_categories
     SET active = $2, updated_at = NOW()
-    WHERE id = $1
+    WHERE id = $1 AND establishment_id = $3
     RETURNING id, name, description, category_type, sort_order, active
     `,
-    [id, active],
+    [id, active, config.installationId],
   );
   const row = res.rows[0];
   if (!row) {
@@ -330,14 +341,15 @@ export async function createProduct(
   }>(
     `
     INSERT INTO menu_products (
-      id, category_id, name, description, product_type, base_price_cents,
+      id, establishment_id, category_id, name, description, product_type, base_price_cents,
       image_url, ingredients, variations, available_from, available_until, active
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::jsonb, $10, $11, TRUE)
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10::jsonb, $11, $12, TRUE)
     RETURNING id, category_id, name, description, product_type, base_price_cents,
       image_url, ingredients, variations, available_from, available_until, active
     `,
     [
       id,
+      config.installationId,
       input.categoryId,
       name,
       (input.description ?? "").trim(),
@@ -396,11 +408,11 @@ export async function toggleProductActive(
     `
     UPDATE menu_products
     SET active = $2, updated_at = NOW()
-    WHERE id = $1
+    WHERE id = $1 AND establishment_id = $3
     RETURNING id, category_id, name, description, product_type, base_price_cents,
       image_url, ingredients, variations, available_from, available_until, active
     `,
-    [id, active],
+    [id, active, config.installationId],
   );
 
   const row = res.rows[0];
@@ -453,11 +465,11 @@ export async function createAddon(
     active: boolean;
   }>(
     `
-    INSERT INTO menu_addons (id, name, addon_type, price_cents, active)
-    VALUES ($1, $2, $3, $4, TRUE)
+    INSERT INTO menu_addons (id, establishment_id, name, addon_type, price_cents, active)
+    VALUES ($1, $2, $3, $4, $5, TRUE)
     RETURNING id, name, addon_type, price_cents, active
     `,
-    [id, name, input.addonType, input.priceCents],
+    [id, config.installationId, name, input.addonType, input.priceCents],
   );
 
   const row = res.rows[0];
@@ -490,10 +502,10 @@ export async function toggleAddonActive(
     `
     UPDATE menu_addons
     SET active = $2, updated_at = NOW()
-    WHERE id = $1
+    WHERE id = $1 AND establishment_id = $3
     RETURNING id, name, addon_type, price_cents, active
     `,
-    [id, active],
+    [id, active, config.installationId],
   );
 
   const row = res.rows[0];
@@ -551,11 +563,18 @@ export async function createPizzaSize(
     active: boolean;
   }>(
     `
-    INSERT INTO pizza_sizes (id, name, max_flavors, base_price_cents, sort_order, active)
-    VALUES ($1, $2, $3, $4, $5, TRUE)
+    INSERT INTO pizza_sizes (id, establishment_id, name, max_flavors, base_price_cents, sort_order, active)
+    VALUES ($1, $2, $3, $4, $5, $6, TRUE)
     RETURNING id, name, max_flavors, base_price_cents, sort_order, active
     `,
-    [id, name, input.maxFlavors, input.basePriceCents, sortOrder],
+    [
+      id,
+      config.installationId,
+      name,
+      input.maxFlavors,
+      input.basePriceCents,
+      sortOrder,
+    ],
   );
 
   const row = res.rows[0];

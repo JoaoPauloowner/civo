@@ -8,7 +8,7 @@ import { getCurrentSessionFromCookies } from "@/lib/auth/session";
 import {
   formatNodeRoleLabel,
   formatSegmentLabel,
-  getInstallationConfig,
+  getTenantConfig,
 } from "@/lib/config/installation";
 import { runMigrations } from "@/lib/db/migrate";
 import { getDatabaseClient } from "@/lib/db/pool";
@@ -29,7 +29,7 @@ export default async function EstablishmentModulePage() {
     redirect("/login");
   }
 
-  const config = getInstallationConfig();
+  const config = getTenantConfig(session.user.establishmentId);
   const canRead = hasPermission(session.user.role, "establishment.read");
   const initialProfile = canRead
     ? await getEstablishmentProfile(client, config)

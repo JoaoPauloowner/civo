@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiPermission } from "@/lib/auth/session";
-import { getInstallationConfig } from "@/lib/config/installation";
+import { getTenantConfig } from "@/lib/config/installation";
 import { createProduct } from "@/lib/menu/repository";
 import type { ProductIngredient, ProductVariation } from "@/lib/menu/schema";
 
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const config = getInstallationConfig();
+    const config = getTenantConfig(auth.session.user.establishmentId);
     const product = await createProduct(auth.client, config, {
       categoryId: String(body.categoryId ?? ""),
       name: String(body.name ?? ""),

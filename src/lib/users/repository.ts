@@ -5,6 +5,7 @@ import { generateGlobalId } from "../sync/identifiers";
 
 export interface PublicUser {
   id: string;
+  establishmentId: string;
   name: string;
   email: string;
   role: UserRole;
@@ -16,6 +17,7 @@ export interface PublicUser {
 interface UserRow {
   [column: string]: unknown;
   id: string;
+  establishment_id: string;
   name: string;
   email: string;
   password_hash?: string;
@@ -28,6 +30,7 @@ interface UserRow {
 function toPublicUser(row: UserRow): PublicUser {
   return {
     id: row.id,
+    establishmentId: row.establishment_id,
     name: row.name,
     email: row.email,
     role: row.role,
@@ -43,20 +46,33 @@ function toPublicUser(row: UserRow): PublicUser {
   };
 }
 
-export async function countUsers(client: DatabaseClient): Promise<number> {
-  const res = await client.query<{ total: string | number }>(
-    "SELECT COUNT(*) AS total FROM users",
-  );
+export async function countUsers(
+  client: DatabaseClient,
+  establishmentId?: string,
+): Promise<number> {
+  const res = establishmentId
+    ? await client.query<{ total: string | number }>(
+        "SELECT COUNT(*) AS total FROM users WHERE establishment_id = $1",
+        [establishmentId],
+      )
+    : await client.query<{ total: string | number }>(
+        "SELECT COUNT(*) AS total FROM users",
+      );
   return Number(res.rows[0]?.total ?? 0);
 }
 
-export async function listUsers(client: DatabaseClient): Promise<PublicUser[]> {
+export async function listUsers(
+  client: DatabaseClient,
+  establishmentId: string,
+): Promise<PublicUser[]> {
   const res = await client.query<UserRow>(
     `
-    SELECT id, name, email, role, active, created_at, updated_at
+    SELECT id, establishment_id, name, email, role, active, created_at, updated_at
     FROM users
+    WHERE establishment_id = $1
     ORDER BY created_at ASC
     `,
+    [establishmentId],
   );
   return res.rows.map(toPublicUser);
 }
@@ -64,12 +80,14 @@ export async function listUsers(client: DatabaseClient): Promise<PublicUser[]> {
 export async function createUser(
   client: DatabaseClient,
   input: {
+    establishmentId?: string;
     name: string;
     email: string;
     password: string;
     role: string;
   },
 ): Promise<PublicUser> {
+  const establishmentId = input.establishmentId?.trim() || "inst_local_dev";
   const name = input.name.trim();
   const email = input.email.trim().toLowerCase();
   const role = input.role.trim().toLowerCase();
@@ -97,11 +115,11 @@ export async function createUser(
 
   const res = await client.query<UserRow>(
     `
-    INSERT INTO users (id, name, email, password_hash, role, active)
-    VALUES ($1, $2, $3, $4, $5, TRUE)
-    RETURNING id, name, email, role, active, created_at, updated_at
+    INSERT INTO users (id, establishment_id, name, email, password_hash, role, active)
+    VALUES ($1, $2, $3, $4, $5, $6, TRUE)
+    RETURNING id, establishment_id, name, email, role, active, created_at, updated_at
     `,
-    [id, name, email, passwordHash, role],
+    [id, establishmentId, name, email, passwordHash, role],
   );
 
   return toPublicUser(res.rows[0]);
@@ -119,7 +137,7 @@ export async function authenticateUser(
 
   const res = await client.query<UserRow & { password_hash: string }>(
     `
-    SELECT id, name, email, password_hash, role, active, created_at, updated_at
+    SELECT id, establishment_id, name, email, password_hash, role, active, created_at, updated_at
     FROM users
     WHERE email = $1
     LIMIT 1
@@ -144,19 +162,30 @@ export async function updateUser(
   params: {
     targetUserId: string;
     actorUserId: string;
+    establishmentId?: string;
     role?: string;
     active?: boolean;
   },
 ): Promise<PublicUser> {
-  const existingRes = await client.query<UserRow>(
-    `
-    SELECT id, name, email, role, active, created_at, updated_at
-    FROM users
-    WHERE id = $1
-    LIMIT 1
-    `,
-    [params.targetUserId],
-  );
+  const existingRes = params.establishmentId
+    ? await client.query<UserRow>(
+        `
+        SELECT id, establishment_id, name, email, role, active, created_at, updated_at
+        FROM users
+        WHERE id = $1 AND establishment_id = $2
+        LIMIT 1
+        `,
+        [params.targetUserId, params.establishmentId],
+      )
+    : await client.query<UserRow>(
+        `
+        SELECT id, establishment_id, name, email, role, active, created_at, updated_at
+        FROM users
+        WHERE id = $1
+        LIMIT 1
+        `,
+        [params.targetUserId],
+      );
 
   const existing = existingRes.rows[0];
   if (!existing) {
@@ -197,7 +226,7 @@ export async function updateUser(
     UPDATE users
     SET role = $2, active = $3, updated_at = NOW()
     WHERE id = $1
-    RETURNING id, name, email, role, active, created_at, updated_at
+    RETURNING id, establishment_id, name, email, role, active, created_at, updated_at
     `,
     [params.targetUserId, nextRole, nextActive],
   );

@@ -10,7 +10,7 @@ export async function GET() {
     return auth.response;
   }
 
-  const users = await listUsers(auth.client);
+  const users = await listUsers(auth.client, auth.session.user.establishmentId);
   return NextResponse.json({ users }, { status: 200 });
 }
 
@@ -42,6 +42,7 @@ export async function POST(request: Request) {
 
   try {
     const user = await createUser(auth.client, {
+      establishmentId: auth.session.user.establishmentId,
       name: String(body.name ?? ""),
       email: String(body.email ?? ""),
       password: String(body.password ?? ""),

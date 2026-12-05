@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiPermission } from "@/lib/auth/session";
-import { getInstallationConfig } from "@/lib/config/installation";
+import { getTenantConfig } from "@/lib/config/installation";
 import { createPizzaSize } from "@/lib/menu/repository";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const config = getInstallationConfig();
+    const config = getTenantConfig(auth.session.user.establishmentId);
     const size = await createPizzaSize(auth.client, config, {
       name: String(body.name ?? ""),
       maxFlavors: Number(body.maxFlavors ?? 2),

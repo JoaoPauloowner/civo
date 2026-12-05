@@ -54,6 +54,13 @@ export function getInstallationConfig(
   };
 }
 
+export function getTenantConfig(establishmentId: string): InstallationConfig {
+  return {
+    ...getInstallationConfig(),
+    installationId: establishmentId,
+  };
+}
+
 export function formatSegmentLabel(segment: EstablishmentSegment): string {
   switch (segment) {
     case "pizzaria":

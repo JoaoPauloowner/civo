@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiPermission } from "@/lib/auth/session";
-import { getInstallationConfig } from "@/lib/config/installation";
+import { getTenantConfig } from "@/lib/config/installation";
 import {
   getEstablishmentProfile,
   upsertEstablishmentProfile,
@@ -16,7 +16,7 @@ export async function GET() {
   }
 
   try {
-    const config = getInstallationConfig();
+    const config = getTenantConfig(auth.session.user.establishmentId);
     const profile = await getEstablishmentProfile(auth.client, config);
     return NextResponse.json({ profile }, { status: 200 });
   } catch (err) {
@@ -60,7 +60,7 @@ export async function PUT(request: Request) {
   }
 
   try {
-    const config = getInstallationConfig();
+    const config = getTenantConfig(auth.session.user.establishmentId);
     const profile = await upsertEstablishmentProfile(
       auth.client,
       config,

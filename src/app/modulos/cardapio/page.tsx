@@ -8,7 +8,7 @@ import { getCurrentSessionFromCookies } from "@/lib/auth/session";
 import {
   formatNodeRoleLabel,
   formatSegmentLabel,
-  getInstallationConfig,
+  getTenantConfig,
 } from "@/lib/config/installation";
 import { runMigrations } from "@/lib/db/migrate";
 import { getDatabaseClient } from "@/lib/db/pool";
@@ -29,7 +29,7 @@ export default async function MenuModulePage() {
     redirect("/login");
   }
 
-  const config = getInstallationConfig();
+  const config = getTenantConfig(session.user.establishmentId);
   const canRead = hasPermission(session.user.role, "menu.read");
   const canWrite = hasPermission(session.user.role, "menu.write");
   const catalog = canRead ? await getFullMenuCatalog(client, config) : null;

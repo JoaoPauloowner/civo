@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireApiPermission } from "@/lib/auth/session";
-import { getInstallationConfig } from "@/lib/config/installation";
+import { getTenantConfig } from "@/lib/config/installation";
 import {
   getFullMenuCatalog,
   updatePizzaPricingPolicy,
@@ -14,7 +14,7 @@ export async function GET() {
     return auth.response;
   }
 
-  const config = getInstallationConfig();
+  const config = getTenantConfig(auth.session.user.establishmentId);
   const catalog = await getFullMenuCatalog(auth.client, config);
   return NextResponse.json({ catalog }, { status: 200 });
 }
@@ -33,7 +33,7 @@ export async function PUT(request: Request) {
   }
 
   try {
-    const config = getInstallationConfig();
+    const config = getTenantConfig(auth.session.user.establishmentId);
     const policy = await updatePizzaPricingPolicy(
       auth.client,
       config,

@@ -12,6 +12,7 @@ const SESSION_TTL_HOURS = 24 * 7; // 7 dias
 
 export interface AuthenticatedUser {
   id: string;
+  establishmentId: string;
   name: string;
   email: string;
   role: UserRole;
@@ -63,6 +64,7 @@ export async function getSessionByToken(
     session_id: string;
     expires_at: string | Date;
     user_id: string;
+    establishment_id: string;
     name: string;
     email: string;
     role: UserRole;
@@ -73,6 +75,7 @@ export async function getSessionByToken(
       s.id AS session_id,
       s.expires_at,
       u.id AS user_id,
+      u.establishment_id,
       u.name,
       u.email,
       u.role,
@@ -101,6 +104,7 @@ export async function getSessionByToken(
         : String(row.expires_at),
     user: {
       id: row.user_id,
+      establishmentId: row.establishment_id,
       name: row.name,
       email: row.email,
       role: row.role,

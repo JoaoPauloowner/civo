@@ -32,7 +32,9 @@ export default async function UsersModulePage() {
   const config = getInstallationConfig();
   const canRead = hasPermission(session.user.role, "users.read");
   const canWrite = hasPermission(session.user.role, "users.write");
-  const users = canRead ? await listUsers(client) : [];
+  const users = canRead
+    ? await listUsers(client, session.user.establishmentId)
+    : [];
 
   return (
     <AppShell

@@ -28,6 +28,7 @@ export async function PATCH(
     const user = await updateUser(auth.client, {
       targetUserId: id,
       actorUserId: auth.session.user.id,
+      establishmentId: auth.session.user.establishmentId,
       role: body.role,
       active: body.active,
     });
