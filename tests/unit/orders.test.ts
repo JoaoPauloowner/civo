@@ -12,6 +12,7 @@ import {
   createPersistedOrder,
   getOrderById,
   listOrdersByEstablishment,
+  updateOrderStatus,
 } from "@/lib/orders/repository";
 
 describe("criação persistida de pedidos (Etapa 2.6)", () => {
@@ -106,6 +107,29 @@ describe("criação persistida de pedidos (Etapa 2.6)", () => {
       // Isolamento multitenant: tenantB não enxerga pedido do tenantA
       expect(await getOrderById(db, tenantB.installationId, order.id)).toBeNull();
       expect(await listOrdersByEstablishment(db, tenantB.installationId)).toHaveLength(0);
+
+      // Transições de status (Etapa 3.1)
+      const confirmed = await updateOrderStatus(db, tenantA, order.id, "confirmed", {
+        userId: "u1",
+        userName: "Atendente",
+      });
+      expect(confirmed.status).toBe("confirmed");
+
+      const preparing = await updateOrderStatus(db, tenantA, order.id, "preparing");
+      expect(preparing.status).toBe("preparing");
+
+      const ready = await updateOrderStatus(db, tenantA, order.id, "ready");
+      expect(ready.status).toBe("ready");
+
+      // Transição inválida (voltar para received) deve falhar
+      await expect(
+        updateOrderStatus(db, tenantA, order.id, "received"),
+      ).rejects.toThrow(/Transição inválida/i);
+
+      // Tenant B não pode alterar pedido do Tenant A
+      await expect(
+        updateOrderStatus(db, tenantB, order.id, "cancelled"),
+      ).rejects.toThrow(/Pedido não encontrado/i);
     } finally {
       await db.close();
     }

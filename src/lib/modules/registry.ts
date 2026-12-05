@@ -71,12 +71,12 @@ export const SYSTEM_MODULES: SystemModule[] = [
     title: "Central de pedidos",
     summary:
       "Pedidos de todos os canais, histórico, pagamentos, status e acompanhamento.",
-    plannedStage: "Etapa 5",
-    status: "planned",
+    plannedStage: "Etapa 3.1 (Ativo)",
+    status: "implemented",
     scopeItems: [
-      "Recebimento unificado (loja, balcão, manual, WhatsApp)",
-      "Controle de status e histórico por pedido",
-      "Identificadores únicos preparados para sincronização",
+      "Recebimento unificado (loja, balcão, manual) — Ativo",
+      "Controle de status e histórico por pedido — Ativo",
+      "Identificadores únicos preparados para sincronização — Ativo",
     ],
   },
   {
@@ -84,12 +84,12 @@ export const SYSTEM_MODULES: SystemModule[] = [
     slug: "cozinha",
     title: "Painel de cozinha",
     summary: "Fila, prioridades, estações, preparação e conclusão.",
-    plannedStage: "Etapa 5",
-    status: "planned",
+    plannedStage: "Etapa 3.1 (Ativo)",
+    status: "implemented",
     scopeItems: [
-      "Visualização de fila para forno e chapa",
-      "Atualização de preparo e conclusão",
-      "Operação otimizada para tablet e monitor",
+      "Visualização de fila para forno e chapa — Ativo",
+      "Atualização de preparo e conclusão — Ativo",
+      "Operação otimizada para tablet e monitor — Ativo",
     ],
   },
   {

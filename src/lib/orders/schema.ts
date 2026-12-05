@@ -26,6 +26,33 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   cancelled: "Cancelado",
 };
 
+export const ORDER_CHANNEL_LABELS: Record<OrderChannel, string> = {
+  storefront: "Loja Digital",
+  counter: "Balcão",
+  whatsapp: "WhatsApp",
+  manual: "Manual / Telefone",
+};
+
+export const VALID_ORDER_STATUSES = new Set<OrderStatus>([
+  "received",
+  "confirmed",
+  "preparing",
+  "ready",
+  "out_for_delivery",
+  "delivered",
+  "cancelled",
+]);
+
+export const ORDER_STATUS_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
+  received: ["confirmed", "preparing", "cancelled"],
+  confirmed: ["preparing", "cancelled"],
+  preparing: ["ready", "cancelled"],
+  ready: ["out_for_delivery", "delivered", "cancelled"],
+  out_for_delivery: ["delivered", "cancelled"],
+  delivered: [],
+  cancelled: [],
+};
+
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   pix: "Pix",
   credit_card: "Cartão de Crédito",

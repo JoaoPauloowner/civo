@@ -6,6 +6,9 @@ import { calculateOrderPricing } from "@/lib/pricing/engine";
 import { createDomainEvent } from "@/lib/sync/events";
 import { generateGlobalId } from "@/lib/sync/identifiers";
 import {
+  ORDER_STATUS_LABELS,
+  ORDER_STATUS_TRANSITIONS,
+  VALID_ORDER_STATUSES,
   VALID_PAYMENT_METHODS,
   type CreateOrderInput,
   type OrderChannel,
@@ -425,4 +428,97 @@ export async function createPersistedOrder(
   }
 
   return { order: createdOrder, created: true };
+}
+
+export async function updateOrderStatus(
+  client: DatabaseClient,
+  config: InstallationConfig,
+  orderId: string,
+  nextStatus: OrderStatus,
+  actor?: { userId?: string; userName?: string },
+): Promise<PersistedOrder> {
+  if (!VALID_ORDER_STATUSES.has(nextStatus)) {
+    throw new Error("Status de pedido inválido.");
+  }
+
+  const existing = await getOrderById(client, config.installationId, orderId);
+  if (!existing) {
+    throw new Error("Pedido não encontrado.");
+  }
+
+  if (existing.status === nextStatus) {
+    return existing;
+  }
+
+  const allowed = ORDER_STATUS_TRANSITIONS[existing.status] ?? [];
+  if (!allowed.includes(nextStatus)) {
+    throw new Error(
+      `Transição inválida de "${ORDER_STATUS_LABELS[existing.status]}" para "${ORDER_STATUS_LABELS[nextStatus]}".`,
+    );
+  }
+
+  const event = createDomainEvent({
+    installationId: config.installationId,
+    originNodeId: config.nodeId,
+    aggregateType: "order",
+    aggregateId: existing.id,
+    eventType: `order.status_${nextStatus}`,
+    payload: {
+      orderCode: existing.orderCode,
+      fromStatus: existing.status,
+      toStatus: nextStatus,
+      actorUserId: actor?.userId ?? null,
+      actorUserName: actor?.userName ?? null,
+    },
+  });
+
+  await client.exec("BEGIN");
+  try {
+    await client.query(
+      `
+      UPDATE orders
+      SET status = $1, updated_at = NOW()
+      WHERE id = $2 AND establishment_id = $3
+      `,
+      [nextStatus, existing.id, config.installationId],
+    );
+
+    await client.query(
+      `
+      INSERT INTO sync_outbox_events (
+        event_id, installation_id, origin_node_id, aggregate_type,
+        aggregate_id, event_type, schema_version, idempotency_key,
+        payload, sync_status, occurred_at
+      ) VALUES (
+        $1, $2, $3, $4,
+        $5, $6, $7, $8,
+        $9::jsonb, $10, $11
+      )
+      `,
+      [
+        event.eventId,
+        event.installationId,
+        event.originNodeId,
+        event.aggregateType,
+        event.aggregateId,
+        event.eventType,
+        event.schemaVersion,
+        event.idempotencyKey,
+        JSON.stringify(event.payload),
+        event.syncStatus,
+        event.occurredAt,
+      ],
+    );
+
+    await client.exec("COMMIT");
+  } catch (err) {
+    await client.exec("ROLLBACK");
+    throw err;
+  }
+
+  const updated = await getOrderById(client, config.installationId, existing.id);
+  if (!updated) {
+    throw new Error("Falha ao recuperar pedido atualizado.");
+  }
+  return updated;
 }
