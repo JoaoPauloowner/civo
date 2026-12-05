@@ -43,12 +43,12 @@ export const SYSTEM_MODULES: SystemModule[] = [
     slug: "loja",
     title: "Loja digital própria",
     summary: "Link de pedidos, carrinho, retirada, entrega, endereço e pagamento.",
-    plannedStage: "Etapa 4",
-    status: "planned",
+    plannedStage: "Etapa 2.5 (Ativo)",
+    status: "implemented",
     scopeItems: [
-      "Cardápio público responsivo por instalação",
-      "Carrinho de compras e montagem de itens",
-      "Fluxo de retirada no balcão ou entrega",
+      "Cardápio público responsivo por estabelecimento (Etapa 2.5 — Ativo)",
+      "Montagem interativa de pizzas e lanches com preço em tempo real (Etapa 2.5 — Ativo)",
+      "Carrinho de compras e envio de pedidos (Etapa 2.6)",
     ],
   },
   {

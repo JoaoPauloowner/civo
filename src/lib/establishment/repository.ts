@@ -107,22 +107,27 @@ export async function upsertEstablishmentProfile(
     },
   });
 
+  const defaultSlug = config.installationId
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-");
+
   await client.exec("BEGIN");
   try {
     const res = await client.query<EstablishmentRow>(
       `
       INSERT INTO establishment_profile (
-        installation_id, trade_name, legal_name, document_number, phone,
+        installation_id, slug, trade_name, legal_name, document_number, phone,
         address, operating_hours, default_prep_minutes, pickup_enabled,
         delivery_enabled, default_delivery_fee_cents, minimum_order_cents,
         delivery_areas, is_manually_closed, closure_reason, updated_at
       ) VALUES (
-        $1, $2, $3, $4, $5,
+        $1, $16, $2, $3, $4, $5,
         $6::jsonb, $7::jsonb, $8, $9,
         $10, $11, $12,
         $13::jsonb, $14, $15, NOW()
       )
       ON CONFLICT (installation_id) DO UPDATE SET
+        slug = COALESCE(NULLIF(establishment_profile.slug, ''), EXCLUDED.slug),
         trade_name = EXCLUDED.trade_name,
         legal_name = EXCLUDED.legal_name,
         document_number = EXCLUDED.document_number,
@@ -160,6 +165,7 @@ export async function upsertEstablishmentProfile(
         JSON.stringify(data.deliveryAreas),
         data.isManuallyClosed,
         data.closureReason,
+        defaultSlug,
       ],
     );
 

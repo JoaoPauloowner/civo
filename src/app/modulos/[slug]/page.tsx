@@ -71,19 +71,39 @@ export default async function ModulePage({
           </h2>
           <p className="mt-1 text-sm text-slate-600">{mod.summary}</p>
 
-          <div className="mt-6 rounded-lg border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900 flex gap-3">
-            <Info className="h-5 w-5 shrink-0 text-sky-700 mt-0.5" />
-            <div>
-              <p className="font-semibold">
-                Estrutura reservada na Etapa 1 (Fundação)
-              </p>
-              <p className="mt-1 text-sky-800">
-                As funcionalidades operacionais deste módulo serão implementadas
-                somente na etapa correspondente ({mod.plannedStage}), após
-                validação e aprovação das etapas anteriores.
-              </p>
+          {mod.slug === "loja" ? (
+            <div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-semibold">
+                  Loja Digital Pública ativa (Etapa 2.5)
+                </p>
+                <p className="mt-1 text-emerald-800">
+                  O cardápio público já está disponível sem necessidade de login.
+                  O carrinho e checkout serão ativados na Etapa 2.6.
+                </p>
+              </div>
+              <Link
+                href="/loja"
+                className="inline-flex shrink-0 items-center justify-center rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+              >
+                Abrir Loja Pública
+              </Link>
             </div>
-          </div>
+          ) : (
+            <div className="mt-6 rounded-lg border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900 flex gap-3">
+              <Info className="h-5 w-5 shrink-0 text-sky-700 mt-0.5" />
+              <div>
+                <p className="font-semibold">
+                  Estrutura reservada na Etapa 1 (Fundação)
+                </p>
+                <p className="mt-1 text-sky-800">
+                  As funcionalidades operacionais deste módulo serão implementadas
+                  somente na etapa correspondente ({mod.plannedStage}), após
+                  validação e aprovação das etapas anteriores.
+                </p>
+              </div>
+            </div>
+          )}
 
           <div className="mt-6">
             <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500">
