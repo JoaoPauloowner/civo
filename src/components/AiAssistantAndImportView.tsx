@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Bot,
   Camera,
   Check,
   CheckCircle2,
+  MessageCircle,
+  PauseCircle,
+  PlayCircle,
   Send,
   UserCheck,
 } from "lucide-react";
@@ -16,6 +19,10 @@ import type {
   MenuImportResult,
 } from "@/lib/ai/menu-import";
 import type { PersistedOrder } from "@/lib/orders/schema";
+import type {
+  WhatsappConversation,
+  WhatsappInstance,
+} from "@/lib/whatsapp/evolution";
 
 interface ChatMessage {
   id: string;
@@ -37,9 +44,57 @@ export function AiAssistantAndImportView({
 }: {
   establishmentName: string;
 }) {
-  const [activeTab, setActiveTab] = useState<"simulator" | "import">(
-    "simulator",
-  );
+  const [activeTab, setActiveTab] = useState<
+    "simulator" | "whatsapp" | "import"
+  >("simulator");
+
+  // WhatsApp Evolution API state
+  const [waInstanceName, setWaInstanceName] = useState("civo-principal");
+  const [waApiUrl, setWaApiUrl] = useState("");
+  const [waApiKey, setWaApiKey] = useState("");
+  const [waStatus, setWaStatus] = useState<string>("disconnected");
+  const [waSaving, setWaSaving] = useState(false);
+  const [waFeedback, setWaFeedback] = useState<string | null>(null);
+  const [waConversations, setWaConversations] = useState<
+    WhatsappConversation[]
+  >([]);
+
+  useEffect(() => {
+    if (activeTab !== "whatsapp") return;
+    let cancelled = false;
+    async function loadWhatsappData() {
+      try {
+        const [instRes, convRes] = await Promise.all([
+          fetch("/api/whatsapp/instance", { cache: "no-store" }),
+          fetch("/api/whatsapp/conversations", { cache: "no-store" }),
+        ]);
+        if (cancelled) return;
+        if (instRes.ok) {
+          const j = (await instRes.json()) as {
+            instance: WhatsappInstance | null;
+          };
+          if (j.instance) {
+            setWaInstanceName(j.instance.instanceName);
+            setWaApiUrl(j.instance.apiUrl);
+            setWaApiKey(j.instance.apiKey);
+            setWaStatus(j.instance.status);
+          }
+        }
+        if (convRes.ok) {
+          const j = (await convRes.json()) as {
+            conversations: WhatsappConversation[];
+          };
+          setWaConversations(j.conversations ?? []);
+        }
+      } catch {
+        // ignore
+      }
+    }
+    void loadWhatsappData();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab]);
 
   // Simulador de IA
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -231,7 +286,7 @@ export function AiAssistantAndImportView({
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setActiveTab("simulator")}
@@ -243,6 +298,18 @@ export function AiAssistantAndImportView({
           >
             <Bot className="h-4 w-4" />
             Simulador de IA
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("whatsapp")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold ${
+              activeTab === "whatsapp"
+                ? "bg-slate-900 text-white"
+                : "border border-slate-200 bg-white text-slate-700"
+            }`}
+          >
+            <MessageCircle className="h-4 w-4" />
+            WhatsApp (Evolution API)
           </button>
           <button
             type="button"
@@ -339,6 +406,187 @@ export function AiAssistantAndImportView({
               Enviar
             </button>
           </form>
+        </section>
+      ) : activeTab === "whatsapp" ? (
+        <section className="space-y-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">
+                  Conexão Evolution API (WhatsApp)
+                </h3>
+                <p className="text-xs text-slate-600">
+                  Configure a instância do estabelecimento e aponte o webhook da
+                  Evolution API para{" "}
+                  <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px]">
+                    /api/whatsapp/evolution/webhook
+                  </code>
+                </p>
+              </div>
+              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                Status: {waStatus}
+              </span>
+            </div>
+
+            {waFeedback && (
+              <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+                {waFeedback}
+              </div>
+            )}
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setWaSaving(true);
+                setWaFeedback(null);
+                try {
+                  const res = await fetch("/api/whatsapp/instance", {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      instanceName: waInstanceName,
+                      apiUrl: waApiUrl,
+                      apiKey: waApiKey,
+                      status: waApiUrl && waApiKey ? "connected" : "disconnected",
+                    }),
+                  });
+                  if (res.ok) {
+                    const j = (await res.json()) as {
+                      instance: WhatsappInstance;
+                    };
+                    setWaStatus(j.instance.status);
+                    setWaFeedback("Configuração da Evolution API salva!");
+                  }
+                } finally {
+                  setWaSaving(false);
+                }
+              }}
+              className="grid gap-3 sm:grid-cols-3 text-xs"
+            >
+              <label className="block">
+                <span className="font-semibold text-slate-700">
+                  Nome da Instância
+                </span>
+                <input
+                  type="text"
+                  required
+                  value={waInstanceName}
+                  onChange={(e) => setWaInstanceName(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                />
+              </label>
+              <label className="block">
+                <span className="font-semibold text-slate-700">
+                  URL da Evolution API
+                </span>
+                <input
+                  type="url"
+                  value={waApiUrl}
+                  onChange={(e) => setWaApiUrl(e.target.value)}
+                  placeholder="https://evolution.seudominio.com"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                />
+              </label>
+              <label className="block">
+                <span className="font-semibold text-slate-700">
+                  API Key (Token)
+                </span>
+                <input
+                  type="password"
+                  value={waApiKey}
+                  onChange={(e) => setWaApiKey(e.target.value)}
+                  placeholder="Token da instância"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+                />
+              </label>
+              <div className="sm:col-span-3">
+                <button
+                  type="submit"
+                  disabled={waSaving}
+                  className="rounded-lg bg-amber-600 px-4 py-2 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
+                >
+                  {waSaving ? "Salvando..." : "Salvar Instância WhatsApp"}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
+            <h3 className="text-base font-bold text-slate-900">
+              Conversas Recebidas ({waConversations.length})
+            </h3>
+            {waConversations.length === 0 ? (
+              <p className="text-xs text-slate-500">
+                Nenhuma mensagem recebida via webhook ainda.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {waConversations.map((conv) => (
+                  <div
+                    key={conv.id}
+                    data-testid={`wa-conv-${conv.customerPhone}`}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3 text-xs"
+                  >
+                    <div>
+                      <div className="font-bold text-slate-900">
+                        {conv.customerName || conv.customerPhone}
+                      </div>
+                      <div className="text-[11px] text-slate-500">
+                        {conv.customerPhone}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          conv.botPaused
+                            ? "bg-amber-100 text-amber-900"
+                            : "bg-emerald-100 text-emerald-900"
+                        }`}
+                      >
+                        {conv.botPaused ? "Aguardando Humano" : "Bot Ativo"}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const nextPaused = !conv.botPaused;
+                          await fetch("/api/whatsapp/conversations", {
+                            method: "PATCH",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              conversationId: conv.id,
+                              botPaused: nextPaused,
+                            }),
+                          });
+                          setWaConversations((prev) =>
+                            prev.map((c) =>
+                              c.id === conv.id
+                                ? { ...c, botPaused: nextPaused }
+                                : c,
+                            ),
+                          );
+                        }}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        {conv.botPaused ? (
+                          <>
+                            <PlayCircle className="h-3.5 w-3.5 text-emerald-600" />
+                            Retomar Bot
+                          </>
+                        ) : (
+                          <>
+                            <PauseCircle className="h-3.5 w-3.5 text-amber-600" />
+                            Pausar Bot
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </section>
       ) : (
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
