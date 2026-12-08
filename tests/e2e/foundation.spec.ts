@@ -28,19 +28,16 @@ test.describe("CIVO Fundação (Etapa 1)", () => {
     await page.goto("/");
 
     await expect(
-      page.getByRole("heading", { name: /Painel Administrativo/i }),
+      page.getByRole("heading", { name: /Painel do Estabelecimento/i }),
     ).toBeVisible();
-    await expect(page.getByText("Etapa 1 · Fundação Técnica")).toBeVisible();
 
     await page
-      .getByRole("link", { name: /9\. Contingência e sincronização/i })
+      .getByRole("link", { name: /Central de pedidos/i })
+      .first()
       .click();
-    await expect(page).toHaveURL(/\/modulos\/contingencia/);
+    await expect(page).toHaveURL(/\/modulos\/pedidos/);
     await expect(
-      page.getByRole("heading", { name: "Contingência e sincronização" }),
-    ).toBeVisible();
-    await expect(
-      page.getByText(/Estrutura reservada na Etapa 1/i),
+      page.getByRole("heading", { name: "Central de Pedidos" }),
     ).toBeVisible();
 
     await page.getByRole("link", { name: /Voltar para Visão Geral/i }).click();
@@ -56,12 +53,13 @@ test.describe("CIVO Fundação (Etapa 1)", () => {
 
     await page.getByRole("button", { name: "Abrir menu" }).click();
     await page
-      .getByRole("link", { name: /9\. Contingência e sincronização/i })
+      .getByRole("link", { name: /Entregas e relatórios/i })
+      .first()
       .click();
 
-    await expect(page).toHaveURL(/\/modulos\/contingencia/);
+    await expect(page).toHaveURL(/\/modulos\/entregas-relatorios/);
     await expect(
-      page.getByRole("heading", { name: "Contingência e sincronização" }),
+      page.getByRole("heading", { name: "Entregas e Relatórios" }),
     ).toBeVisible();
   });
 

@@ -513,81 +513,87 @@ export function AiAssistantAndImportView({
               </div>
             )}
 
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                setWaSaving(true);
-                setWaFeedback(null);
-                try {
-                  const res = await fetch("/api/whatsapp/instance", {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                      instanceName: waInstanceName,
-                      apiUrl: waApiUrl,
-                      apiKey: waApiKey,
-                      status: waApiUrl && waApiKey ? "connected" : "disconnected",
-                    }),
-                  });
-                  if (res.ok) {
-                    const j = (await res.json()) as {
-                      instance: WhatsappInstance;
-                    };
-                    setWaStatus(j.instance.status);
-                    setWaFeedback("Configuração da Evolution API salva!");
+            <details className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <summary className="cursor-pointer text-xs font-semibold text-slate-600">
+                Configurações avançadas (suporte técnico)
+              </summary>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setWaSaving(true);
+                  setWaFeedback(null);
+                  try {
+                    const res = await fetch("/api/whatsapp/instance", {
+                      method: "PUT",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        instanceName: waInstanceName,
+                        apiUrl: waApiUrl,
+                        apiKey: waApiKey,
+                        status:
+                          waApiUrl && waApiKey ? "connected" : "disconnected",
+                      }),
+                    });
+                    if (res.ok) {
+                      const j = (await res.json()) as {
+                        instance: WhatsappInstance;
+                      };
+                      setWaStatus(j.instance.status);
+                      setWaFeedback("Configuração da Evolution API salva!");
+                    }
+                  } finally {
+                    setWaSaving(false);
                   }
-                } finally {
-                  setWaSaving(false);
-                }
-              }}
-              className="grid gap-3 sm:grid-cols-3 text-xs"
-            >
-              <label className="block">
-                <span className="font-semibold text-slate-700">
-                  Nome da Instância
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={waInstanceName}
-                  onChange={(e) => setWaInstanceName(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-                />
-              </label>
-              <label className="block">
-                <span className="font-semibold text-slate-700">
-                  URL da Evolution API
-                </span>
-                <input
-                  type="url"
-                  value={waApiUrl}
-                  onChange={(e) => setWaApiUrl(e.target.value)}
-                  placeholder="https://evolution.seudominio.com"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-                />
-              </label>
-              <label className="block">
-                <span className="font-semibold text-slate-700">
-                  API Key (Token)
-                </span>
-                <input
-                  type="password"
-                  value={waApiKey}
-                  onChange={(e) => setWaApiKey(e.target.value)}
-                  placeholder="Token da instância"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-                />
-              </label>
-              <div className="sm:col-span-3">
-                <button
-                  type="submit"
-                  disabled={waSaving}
-                  className="rounded-lg bg-amber-600 px-4 py-2 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
-                >
-                  {waSaving ? "Salvando..." : "Salvar Instância WhatsApp"}
-                </button>
-              </div>
-            </form>
+                }}
+                className="mt-3 grid gap-3 sm:grid-cols-3 text-xs"
+              >
+                <label className="block">
+                  <span className="font-semibold text-slate-700">
+                    Nome da Instância
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    value={waInstanceName}
+                    onChange={(e) => setWaInstanceName(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+                  />
+                </label>
+                <label className="block">
+                  <span className="font-semibold text-slate-700">
+                    URL da Evolution API
+                  </span>
+                  <input
+                    type="url"
+                    value={waApiUrl}
+                    onChange={(e) => setWaApiUrl(e.target.value)}
+                    placeholder="https://evolution.seudominio.com"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+                  />
+                </label>
+                <label className="block">
+                  <span className="font-semibold text-slate-700">
+                    API Key (Token)
+                  </span>
+                  <input
+                    type="password"
+                    value={waApiKey}
+                    onChange={(e) => setWaApiKey(e.target.value)}
+                    placeholder="Token da instância"
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+                  />
+                </label>
+                <div className="sm:col-span-3">
+                  <button
+                    type="submit"
+                    disabled={waSaving}
+                    className="rounded-lg bg-amber-600 px-4 py-2 font-bold text-white hover:bg-amber-700 disabled:opacity-50"
+                  >
+                    {waSaving ? "Salvando..." : "Salvar Instância WhatsApp"}
+                  </button>
+                </div>
+              </form>
+            </details>
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">

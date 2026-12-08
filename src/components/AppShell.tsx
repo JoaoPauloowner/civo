@@ -103,7 +103,9 @@ export function AppShell({
         Módulos do Sistema
       </div>
 
-      {modules.map((mod) => {
+      {modules
+        .filter((mod) => mod.slug !== "contingencia")
+        .map((mod) => {
         const href = `/modulos/${mod.slug}`;
         const isActive = pathname === href;
         const Icon = MODULE_ICONS[mod.slug] ?? ShoppingBag;

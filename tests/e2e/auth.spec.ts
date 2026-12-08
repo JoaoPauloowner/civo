@@ -32,7 +32,7 @@ test.describe("CIVO Etapa 2.2 — Usuários, login e permissões", () => {
 
     await expect(page).toHaveURL("/");
     await expect(
-      page.getByRole("heading", { name: /Painel Administrativo/i }),
+      page.getByRole("heading", { name: /Painel do Estabelecimento/i }),
     ).toBeVisible();
 
     // 3. Acessa Usuários e permissões e cria usuário Cozinha

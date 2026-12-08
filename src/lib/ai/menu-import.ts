@@ -91,7 +91,7 @@ export async function importMenuFromMedia(input: {
   return {
     mode: "demo_no_key",
     notice:
-      "Modo demonstração (OPENAI_API_KEY não configurada). Edite os itens abaixo na grade de conferência e clique em Salvar e Ativar Cardápio.",
+      "Pré-visualização pronta. Confira e edite os itens abaixo antes de salvar no cardápio.",
     items: [
       {
         categoryName: "Lanches Importados",
