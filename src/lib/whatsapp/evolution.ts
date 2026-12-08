@@ -336,3 +336,102 @@ export async function sendEvolutionTextMessage(input: {
     return { sent: false, reason: "network_error" };
   }
 }
+
+export async function connectEvolutionInstance(input: {
+  apiUrl: string;
+  apiKey: string;
+  instanceName: string;
+  webhookUrl: string;
+}): Promise<{
+  ok: boolean;
+  status: WhatsappInstanceStatus;
+  qrcodeBase64?: string | null;
+  pairingCode?: string | null;
+  error?: string;
+}> {
+  const baseUrl = (input.apiUrl || process.env.EVOLUTION_API_URL || "")
+    .trim()
+    .replace(/\/$/, "");
+  const apiKey = (input.apiKey || process.env.EVOLUTION_API_KEY || "").trim();
+
+  if (!baseUrl || !apiKey) {
+    return {
+      ok: false,
+      status: "disconnected",
+      error:
+        "Evolution API não configurada no servidor (EVOLUTION_API_URL / EVOLUTION_API_KEY).",
+    };
+  }
+
+  try {
+    // Tenta criar a instância já com QR Code e webhook apontado para o CIVO
+    const createRes = await fetch(`${baseUrl}/instance/create`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: apiKey,
+      },
+      body: JSON.stringify({
+        instanceName: input.instanceName,
+        qrcode: true,
+        integration: "WHATSAPP-BAILEYS",
+        webhook: {
+          url: input.webhookUrl,
+          byEvents: false,
+          base64: false,
+          events: ["MESSAGES_UPSERT"],
+        },
+      }),
+    });
+
+    if (createRes.ok) {
+      const data = (await createRes.json()) as {
+        qrcode?: { base64?: string; pairingCode?: string };
+        base64?: string;
+      };
+      const qr = data.qrcode?.base64 ?? data.base64 ?? null;
+      return {
+        ok: true,
+        status: qr ? "connecting" : "connected",
+        qrcodeBase64: qr,
+        pairingCode: data.qrcode?.pairingCode ?? null,
+      };
+    }
+
+    // Se a instância já existe, solicita novo QR Code via /instance/connect
+    const connectRes = await fetch(
+      `${baseUrl}/instance/connect/${encodeURIComponent(input.instanceName)}`,
+      {
+        method: "GET",
+        headers: { apikey: apiKey },
+      },
+    );
+
+    if (!connectRes.ok) {
+      return {
+        ok: false,
+        status: "disconnected",
+        error: `Evolution API retornou HTTP ${connectRes.status}.`,
+      };
+    }
+
+    const connectData = (await connectRes.json()) as {
+      base64?: string;
+      pairingCode?: string;
+      instance?: { state?: string };
+    };
+    const isConnected = connectData.instance?.state === "open";
+    return {
+      ok: true,
+      status: isConnected ? "connected" : "connecting",
+      qrcodeBase64: connectData.base64 ?? null,
+      pairingCode: connectData.pairingCode ?? null,
+    };
+  } catch {
+    return {
+      ok: false,
+      status: "disconnected",
+      error: "Erro de conexão com a Evolution API.",
+    };
+  }
+}

@@ -54,6 +54,10 @@ export function AiAssistantAndImportView({
   const [waApiKey, setWaApiKey] = useState("");
   const [waStatus, setWaStatus] = useState<string>("disconnected");
   const [waSaving, setWaSaving] = useState(false);
+  const [waConnecting, setWaConnecting] = useState(false);
+  const [waQrCode, setWaQrCode] = useState<string | null>(null);
+  const [waPairingCode, setWaPairingCode] = useState<string | null>(null);
+  const [waError, setWaError] = useState<string | null>(null);
   const [waFeedback, setWaFeedback] = useState<string | null>(null);
   const [waConversations, setWaConversations] = useState<
     WhatsappConversation[]
@@ -431,6 +435,81 @@ export function AiAssistantAndImportView({
             {waFeedback && (
               <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
                 {waFeedback}
+              </div>
+            )}
+
+            {waError && (
+              <div className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+                {waError}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+              <div className="flex-1 text-xs text-amber-950">
+                <strong>Conexão 1 Clique (sem parte técnica):</strong> clique
+                para gerar o QR Code e aponte a câmera do WhatsApp do
+                estabelecimento.
+              </div>
+              <button
+                type="button"
+                disabled={waConnecting}
+                onClick={async () => {
+                  setWaConnecting(true);
+                  setWaError(null);
+                  setWaFeedback(null);
+                  try {
+                    const res = await fetch("/api/whatsapp/instance/connect", {
+                      method: "POST",
+                    });
+                    const j = (await res.json()) as {
+                      status?: string;
+                      qrcodeBase64?: string | null;
+                      pairingCode?: string | null;
+                      error?: string;
+                    };
+                    if (!res.ok) {
+                      setWaError(j.error ?? "Erro ao gerar QR Code.");
+                      return;
+                    }
+                    if (j.status) setWaStatus(j.status);
+                    setWaQrCode(j.qrcodeBase64 ?? null);
+                    setWaPairingCode(j.pairingCode ?? null);
+                    if (!j.qrcodeBase64 && j.status === "connected") {
+                      setWaFeedback("WhatsApp já está conectado!");
+                    }
+                  } finally {
+                    setWaConnecting(false);
+                  }
+                }}
+                className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
+              >
+                {waConnecting
+                  ? "Gerando QR Code..."
+                  : "Conectar WhatsApp (Gerar QR Code)"}
+              </button>
+            </div>
+
+            {waQrCode && (
+              <div className="flex flex-col items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-4 text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={
+                    waQrCode.startsWith("data:")
+                      ? waQrCode
+                      : `data:image/png;base64,${waQrCode}`
+                  }
+                  alt="QR Code WhatsApp"
+                  className="h-52 w-52 rounded-lg border border-slate-200 bg-white p-2"
+                />
+                <p className="text-xs text-slate-600">
+                  Abra o WhatsApp → Aparelhos conectados → Conectar aparelho →
+                  Escaneie este QR Code.
+                </p>
+                {waPairingCode && (
+                  <p className="font-mono text-xs font-bold text-slate-800">
+                    Código de pareamento: {waPairingCode}
+                  </p>
+                )}
               </div>
             )}
 
